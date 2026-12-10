@@ -9,6 +9,7 @@
 <body>
 <x-dc>
 <helmet data-dc-atomics>
+<meta name="theme-color" content="#B05A3B">
 <script src="invitados.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,6 +235,7 @@ input[data-soft]::placeholder{color:rgba(59,42,32,.42);opacity:1}
       <sc-for list="{{ i.t.garden.ways }}" as="w" hint-placeholder-count="3">
         <div style="display:block;padding:20px 0;border-top:.5px solid rgba(176,90,59,.18)">
           <span style="display:block;font-family:'Archivo Narrow',sans-serif;font-weight:600;font-size:16px;line-height:1.45;letter-spacing:.05em;text-transform:uppercase;color:#B05A3B">{{ w.title }}</span>
+          <sc-if value="{{ w.note }}"><span style="display:block;font-size:12px;font-weight:400;line-height:1.5;color:#3B2A20;margin-top:6px">{{ w.note }}</span></sc-if>
           <sc-for list="{{ w.rows }}" as="row" hint-placeholder-count="1">
             <span style="display:flex;justify-content:space-between;gap:12px;padding:9px 0">
               <span style="flex:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#3B2A20">{{ row.k }}</span>
@@ -464,8 +466,9 @@ class Component extends DCLogic {
           { title: 'Desde España', rows: [
             { k: 'IBAN', v: 'ES72 2100 0768 1302 0037 0683' }
           ] },
-          { title: 'Desde Argentina', rows: [
-            { k: 'Alias MP pesos/dólares', v: 'clarayedgar' }
+          { title: 'Desde Argentina', note: 'Alias Mercado Pago', rows: [
+            { k: 'Pesos', v: 'clarayedgar.pesos' },
+            { k: 'Dólares', v: 'clarayedgar.usd' }
           ] },
           { title: 'El que nunca pasa de moda', rows: [
             { k: 'Sobrecito con efectivo', v: '' }
@@ -631,8 +634,9 @@ class Component extends DCLogic {
           { title: 'Des d\'Espanya', rows: [
             { k: 'IBAN', v: 'ES72 2100 0768 1302 0037 0683' }
           ] },
-          { title: 'Des de l\'Argentina', rows: [
-            { k: 'Àlies MP pesos/dòlars', v: 'clarayedgar' }
+          { title: 'Des de l\'Argentina', note: 'Àlies Mercado Pago', rows: [
+            { k: 'Pesos', v: 'clarayedgar.pesos' },
+            { k: 'Dòlars', v: 'clarayedgar.usd' }
           ] },
           { title: 'El que mai passa de moda', rows: [
             { k: 'Sobret amb efectiu', v: '' }
@@ -670,7 +674,21 @@ class Component extends DCLogic {
     }
   };
 
+  syncEdge() {
+    try {
+      var col = this.state.i.screen === 'login' ? '#B05A3B' : '#F5E8D2';
+      document.body.style.backgroundColor = col;
+      document.documentElement.style.backgroundColor = col;
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'theme-color'); document.head.appendChild(m); }
+      m.setAttribute('content', col);
+    } catch (e) {}
+  }
+
+  componentDidUpdate() { this.syncEdge(); }
+
   componentDidMount() {
+    this.syncEdge();
     const l = (navigator.language || 'es').toLowerCase();
     if (!l.startsWith('ca')) return;
     const p = {};
